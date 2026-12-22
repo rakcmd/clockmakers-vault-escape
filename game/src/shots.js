@@ -2,7 +2,7 @@
 // real game state through the same flags and inventory the rules use,
 // pins the frame counter and countdown, and renders one frame. The
 // four shots tell the judge's story in order: the room in one frame
-// (locks, clue, keypad, inventory), the UV reveal, the keypad entry,
+// (locks, clue, keypad, inventory), the pendulum dials in room two, the keypad entry,
 // and the open door.
 
 "use strict";
@@ -46,18 +46,21 @@ function stageHeroShot() {
   renderFrame(ctx, state);
 }
 
-// 2-mechanism: the UV Torch selected, its beam on the blueprint
-// revealing 4 1 7 9, the gear mechanism aligned with green marks.
-function stageMechanismShot() {
+// 2-pendulum: the second room — the Pendulum Gallery with its three
+// big dials mid-solve (2 and 5 set, third still at 0), the SET 2·5·3
+// order plaque above the gate, Focused Beam selected in inventory.
+function stagePendulumShot() {
   var state = stageWorkshopProgress(stageBase());
-  state.room = 0; state.wall = 0;
-  state.flags.codeKnown = true;
-  state.flags.uvGlow = true;
-  state.timeLeft = 541; // 09:01
-  state.elapsed = 59;
-  state.selected = "uvTorch";
-  state.floater = { text: "LOCK SOLVED: GEAR MECHANISM ✓", frames: 150 };
-  setMessage(state, "Under UV light the blueprint blazes: 4 · 1 · 7 · 9.", "good");
+  var f = state.flags;
+  f.codeKnown = true; f.uvGlow = true; f.safeOpen = true; f.door1Open = true;
+  f.dialsKnown = true; f.dials = [2, 5, 0];
+  state.taken.vaultKey = true; state.taken.crystalLens = true; state.taken.focusedBeam = true;
+  state.inventory = ["screwdriver", "vaultKey", "focusedBeam"];
+  state.room = 1; state.wall = 0;
+  state.timeLeft = 431; // 07:11
+  state.elapsed = 169;
+  state.selected = "focusedBeam";
+  setMessage(state, "The beam showed the order: 2 · 5 · 3. Two dials set, one to go.", "good");
   game.state = state;
   renderFrame(ctx, state);
 }
@@ -110,7 +113,7 @@ function stageEscapeShot() {
   if (!shot) return;
   try {
     if (shot === "hero") stageHeroShot();
-    else if (shot === "mechanism") stageMechanismShot();
+    else if (shot === "pendulum") stagePendulumShot();
     else if (shot === "keypad") stageKeypadShot();
     else if (shot === "escape") stageEscapeShot();
     window.__shotReady = true;
